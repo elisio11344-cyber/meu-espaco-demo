@@ -5,6 +5,9 @@ import { getSupabaseConfig } from "./config";
 export function isPublicPath(pathname: string) {
   return pathname === "/login" || pathname === "/registro" || pathname === "/auth/confirm";
 }
+function isAuthEntryPath(pathname: string) {
+  return pathname === "/login" || pathname === "/registro";
+}
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");
@@ -22,6 +25,16 @@ export async function updateSession(request: NextRequest) {
   if ((!user || error) && !isPublicPath(request.nextUrl.pathname)) {
     const destination = request.nextUrl.clone();
     destination.pathname = "/login";
+    destination.search = "";
+    destination.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    const redirect = NextResponse.redirect(destination);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
+  }
+  if (user && !error && isAuthEntryPath(request.nextUrl.pathname)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/dashboard";
     destination.search = "";
     const redirect = NextResponse.redirect(destination);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));

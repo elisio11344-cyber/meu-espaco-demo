@@ -14,7 +14,7 @@ describe("route protection", () => {
   it.each(["/dashboard", "/habitos", "/notas", "/metas", "/financas", "/notas/nested", "/future-module"])("redirects anonymous visitors from %s", async (path) => {
     const response = await updateSession(new NextRequest(`http://localhost:3000${path}`));
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(response.headers.get("location")).toBe(`http://localhost:3000/login?next=${encodeURIComponent(path)}`);
   });
   it.each(["/login", "/registro", "/auth/confirm"])("keeps %s public", async (path) => { expect((await updateSession(new NextRequest(`http://localhost:3000${path}`))).status).toBe(200); });
   it("allows a verified user", async () => {
@@ -22,6 +22,11 @@ describe("route protection", () => {
     const response = await updateSession(new NextRequest("http://localhost:3000/dashboard"));
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+  it.each(["/login", "/registro"])("redirects a verified user away from %s", async (path) => {
+    getUser.mockResolvedValue({ data: { user: { id: "user-id" } }, error: null });
+    const response = await updateSession(new NextRequest(`http://localhost:3000${path}`));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/dashboard");
   });
   it("denies a failed validation even when user data exists", async () => {
     getUser.mockResolvedValue({ data: { user: { id: "user-id" } }, error: { message: "invalid" } });

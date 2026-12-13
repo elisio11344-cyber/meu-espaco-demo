@@ -3,11 +3,12 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { login, register } from "@/lib/auth/actions";
 import type { AuthState } from "@/lib/auth/schema";
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: string }) {
   const isRegister = mode === "register";
   const [state, action, pending] = useActionState<AuthState, FormData>(isRegister ? register : login, {});
-  const fields = [{ name: "email", label: "E-mail", type: "email", autoComplete: "email" }, { name: "password", label: "Senha", type: "password", autoComplete: isRegister ? "new-password" : "current-password" }, ...(isRegister ? [{ name: "confirmPassword", label: "Confirme sua senha", type: "password", autoComplete: "new-password" }] : [])];
+  const fields = [...(isRegister ? [{ name: "displayName", label: "Nome", type: "text", autoComplete: "name" }] : []), { name: "email", label: "E-mail", type: "email", autoComplete: "email" }, { name: "password", label: "Senha", type: "password", autoComplete: isRegister ? "new-password" : "current-password" }, ...(isRegister ? [{ name: "confirmPassword", label: "Confirme sua senha", type: "password", autoComplete: "new-password" }] : [])];
   return <><form action={action} noValidate className="space-y-5">
+    {!isRegister && next && <input type="hidden" name="next" value={next} />}
     {fields.map((field) => <div key={field.name}>
       <label className="mb-2 block text-sm font-medium" htmlFor={field.name}>{field.label}</label>
       <input {...field} id={field.name} required disabled={pending} aria-invalid={Boolean(state.fieldErrors?.[field.name])} aria-describedby={state.fieldErrors?.[field.name] ? `${field.name}-error` : field.name === "password" && isRegister ? "password-hint" : undefined} className="w-full rounded-xl border border-black/15 bg-white px-4 py-3 outline-none transition focus:border-black focus:ring-2 focus:ring-[#ffd600] disabled:opacity-60" />
