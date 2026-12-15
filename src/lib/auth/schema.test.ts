@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema } from "./schema";
+import { loginSchema, passwordRecoverySchema, passwordResetSchema, registerSchema } from "./schema";
 import { authErrorMessage } from "./errors";
 describe("auth validation", () => {
   it("rejects invalid email and blank password", () => { expect(loginSchema.safeParse({ email: "invalid", password: "" }).success).toBe(false); });
@@ -15,5 +15,7 @@ describe("auth validation", () => {
     expect(result.success).toBe(false);
   });
   it("normalizes email without modifying passwords", () => { expect(loginSchema.parse({ email: "USER@example.com", password: " pass " })).toEqual({ email: "user@example.com", password: " pass " }); });
+  it("validates recovery emails", () => { expect(passwordRecoverySchema.safeParse({ email: "user@example.com" }).success).toBe(true); expect(passwordRecoverySchema.safeParse({ email: "invalid" }).success).toBe(false); });
+  it("requires a matching reset password with eight characters", () => { expect(passwordResetSchema.safeParse({ password: "short", confirmPassword: "short" }).success).toBe(false); expect(passwordResetSchema.safeParse({ password: "password123", confirmPassword: "different" }).success).toBe(false); expect(passwordResetSchema.safeParse({ password: "password123", confirmPassword: "password123" }).success).toBe(true); });
   it("never exposes raw provider errors", () => { expect(authErrorMessage("invalid_credentials")).toBe("E-mail ou senha incorretos."); expect(authErrorMessage("internal_error")).toBe("Não foi possível concluir a solicitação. Tente novamente."); });
 });

@@ -31,6 +31,17 @@ describe("auth confirmation", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/dashboard");
   });
 
+  it("opens the password form after exchanging a recovery code", async () => {
+    const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?code=recovery-code&next=/redefinir-senha"));
+    expect(exchangeCodeForSession).toHaveBeenCalledWith("recovery-code");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/redefinir-senha");
+  });
+
+  it("blocks external destinations in confirmation links", async () => {
+    const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?code=valid-code&next=//malicious.example"));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/dashboard");
+  });
+
   it("returns an invalid confirmation to login", async () => {
     exchangeCodeForSession.mockResolvedValue({ error: { message: "expired" } });
     const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?code=expired"));

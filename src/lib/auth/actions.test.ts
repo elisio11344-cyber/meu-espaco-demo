@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const { auth } = vi.hoisted(() => ({ auth: { signInWithPassword: vi.fn(), signUp: vi.fn(), signOut: vi.fn() } }));
+const { auth } = vi.hoisted(() => ({ auth: { signInWithPassword: vi.fn(), signUp: vi.fn(), signOut: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), getUser: vi.fn() } }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn(async () => ({ auth })) }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(`REDIRECT:${url}`); } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "localhost:3000" })) }));
-import { login, register, logout } from "./actions";
+import { login, register, requestPasswordReset, resetPassword, logout } from "./actions";
 function form(values: Record<string, string>) { const data = new FormData(); Object.entries(values).forEach(([key, value]) => data.set(key, value)); return data; }
 const credentials = { displayName: "Usuário Teste", email: "user@example.com", password: "password123", confirmPassword: "password123" };
 beforeEach(() => vi.resetAllMocks());
@@ -25,6 +25,29 @@ describe("authentication actions", () => {
     }));
   });
   it("returns a localized connectivity error", async () => { auth.signInWithPassword.mockRejectedValue(new Error("network")); expect((await login({}, form(credentials))).error).toContain("Não foi possível conectar"); });
+  it("sends a neutral recovery response with the correct return URL", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    const result = await requestPasswordReset({}, form({ email: "USER@example.com" }));
+    expect(result.success).toContain("Se existir uma conta");
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("user@example.com", { redirectTo: "http://localhost:3000/auth/confirm?next=/redefinir-senha" });
+  });
+  it("validates recovery emails before calling Supabase", async () => {
+    expect((await requestPasswordReset({}, form({ email: "inválido" }))).fieldErrors?.email).toBeDefined();
+    expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+  it("updates the password from a recovery session and returns to login", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: "user-id" } }, error: null });
+    auth.updateUser.mockResolvedValue({ error: null });
+    auth.signOut.mockResolvedValue({ error: null });
+    await expect(resetPassword({}, form({ password: "new-password-123", confirmPassword: "new-password-123" }))).rejects.toThrow("REDIRECT:/login?senha=alterada");
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-password-123" });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+  it("rejects a password reset without a valid recovery session", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null }, error: { code: "session_not_found" } });
+    expect((await resetPassword({}, form({ password: "new-password-123", confirmPassword: "new-password-123" }))).error).toContain("inválido ou expirou");
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
   it("signs out the current session before redirecting", async () => { auth.signOut.mockResolvedValue({ error: null }); await expect(logout()).rejects.toThrow("REDIRECT:/login"); expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" }); });
   it("does not claim logout succeeded if the provider fails", async () => { auth.signOut.mockResolvedValue({ error: { code: "error" } }); expect((await logout()).error).toBeDefined(); });
 });

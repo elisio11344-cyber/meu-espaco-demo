@@ -16,7 +16,7 @@ describe("route protection", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(`http://localhost:3000/login?next=${encodeURIComponent(path)}`);
   });
-  it.each(["/login", "/registro", "/auth/confirm"])("keeps %s public", async (path) => { expect((await updateSession(new NextRequest(`http://localhost:3000${path}`))).status).toBe(200); });
+  it.each(["/login", "/registro", "/esqueci-senha", "/redefinir-senha", "/auth/confirm"])("keeps %s public", async (path) => { expect((await updateSession(new NextRequest(`http://localhost:3000${path}`))).status).toBe(200); });
   it("allows a verified user", async () => {
     getUser.mockResolvedValue({ data: { user: { id: "user-id" } }, error: null });
     const response = await updateSession(new NextRequest("http://localhost:3000/dashboard"));
