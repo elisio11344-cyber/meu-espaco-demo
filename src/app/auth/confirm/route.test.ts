@@ -47,4 +47,15 @@ describe("auth confirmation", () => {
     const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?code=expired"));
     expect(response.headers.get("location")).toBe("http://localhost:3000/login?erro=confirmacao");
   });
+
+  it("returns an expired recovery link to the recovery screen", async () => {
+    exchangeCodeForSession.mockResolvedValue({ error: { message: "expired" } });
+    const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?code=expired&next=/redefinir-senha"));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/esqueci-senha?erro=expirado");
+  });
+
+  it("handles provider recovery errors without showing the login form", async () => {
+    const response = await GET(new NextRequest("http://localhost:3000/auth/confirm?error_code=otp_expired&type=recovery"));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/esqueci-senha?erro=expirado");
+  });
 });

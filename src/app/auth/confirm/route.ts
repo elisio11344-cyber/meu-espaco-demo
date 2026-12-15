@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const next = request.nextUrl.searchParams.get("next");
   const destination = next?.startsWith("/") && !next.startsWith("//") ? next : type === "recovery" ? "/redefinir-senha" : "/dashboard";
+  const isPasswordRecovery = destination === "/redefinir-senha" || type === "recovery";
   try {
     const supabase = await createClient();
     if (code) {
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
       }
     }
   } catch {
-    // The login page displays a localized message for unavailable or expired confirmations.
+    // The appropriate auth page displays a localized message for expired links.
   }
-  return NextResponse.redirect(new URL("/login?erro=confirmacao", request.url));
+  return NextResponse.redirect(new URL(isPasswordRecovery ? "/esqueci-senha?erro=expirado" : "/login?erro=confirmacao", request.url));
 }
