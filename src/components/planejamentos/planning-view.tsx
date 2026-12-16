@@ -3,10 +3,11 @@
 import { FormEvent, useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Field, Modal, PageHeader, fieldClass, primaryButtonClass } from "@/components/app/ui";
+import { PlanningRoadmap } from "@/components/planejamentos/planning-roadmap";
 import { createId, defaultCurrencies, useLocalCollection, type FinancialAccount, type Goal, type UserCurrency } from "@/lib/local-data";
 import { actualForPeriod, applyUniformDistribution, buildScenarios, calculatePlanningSummary, cumulativeSeries, generatePlanningPeriods, getCurrentPeriod, plannedForPeriod, replanFuturePeriods } from "@/lib/planejamentos/engine";
 import { planningDraftSchema, planningEntrySchema } from "@/lib/planejamentos/schema";
-import type { Planning, PlanningEntry, PlanningFrequency, PlanningPeriod, PlanningRevision, PlanningSource } from "@/lib/planejamentos/types";
+import type { Planning, PlanningEntry, PlanningFrequency, PlanningPeriod, PlanningProcess, PlanningRevision, PlanningSource } from "@/lib/planejamentos/types";
 
 const sourceColors = ["#ffd600", "#2ec4b6", "#7b61ff", "#ff9f1c", "#4d96ff", "#ef476f"];
 
@@ -50,6 +51,7 @@ export function PlanningView() {
   const [periods, setPeriods] = useLocalCollection<PlanningPeriod>("foco-planning-periods", []);
   const [entries, setEntries] = useLocalCollection<PlanningEntry>("foco-planning-entries", []);
   const [revisions, setRevisions] = useLocalCollection<PlanningRevision>("foco-planning-revisions", []);
+  const [processes, setProcesses] = useLocalCollection<PlanningProcess>("foco-planning-processes", []);
   const [goals, setGoals] = useLocalCollection<Goal>("foco-goals", []);
   const [accounts] = useLocalCollection<FinancialAccount>("foco-financial-accounts", []);
   const [currencies] = useLocalCollection<UserCurrency>("foco-currencies", defaultCurrencies);
@@ -57,6 +59,7 @@ export function PlanningView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<"active" | "completed" | "archived">("active");
   const [search, setSearch] = useState("");
+  const [view, setView] = useState<"dashboard" | "roadmap">("roadmap");
 
   const today = todayKey();
   const visible = plannings.filter((planning) => planning.status === status && `${planning.name} ${planning.category}`.toLowerCase().includes(search.toLowerCase()));
@@ -77,7 +80,11 @@ export function PlanningView() {
   }
 
   return <div>
-    <PageHeader eyebrow="Execução e projeções" title="Planejamentos" description="Construa o caminho período a período, registre o que aconteceu e ajuste o futuro sem apagar o passado." action={<button type="button" onClick={() => setWizardOpen(true)} className={primaryButtonClass}>+ Criar planejamento</button>} />
+    <PageHeader eyebrow="Execução e projeções" title="Planejamentos" description="Transforme ideias em caminhos visuais, organize processos e acompanhe a execução sem perder o histórico." action={<button type="button" onClick={() => setWizardOpen(true)} className={primaryButtonClass}>+ Criar planejamento</button>} />
+
+    <div className="mt-6 inline-flex rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1" role="group" aria-label="Visualização dos planejamentos"><button type="button" onClick={() => setView("roadmap")} aria-pressed={view === "roadmap"} className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${view === "roadmap" ? "bg-[#ffd600] text-black shadow-[0_8px_24px_rgba(255,214,0,.18)]" : "text-[var(--muted)]"}`}>⌁ Mapa de níveis</button><button type="button" onClick={() => setView("dashboard")} aria-pressed={view === "dashboard"} className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${view === "dashboard" ? "bg-[#ffd600] text-black shadow-[0_8px_24px_rgba(255,214,0,.18)]" : "text-[var(--muted)]"}`}>▦ Painel e projeções</button></div>
+
+    {view === "roadmap" ? <PlanningRoadmap plannings={plannings} setPlannings={setPlannings} processes={processes} setProcesses={setProcesses} onCreatePlan={() => setWizardOpen(true)} /> : <>
 
     <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Resumo dos planejamentos">
       <PlanningStat label="Ativos" value={String(activeSummaries.length)} icon="◎" accent />
@@ -108,6 +115,7 @@ export function PlanningView() {
     })}</section> : <section className="foco-panel mt-5 p-10 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#ffd600] text-2xl font-black text-black">＋</span><h2 className="mt-5 text-xl font-black">Nenhum planejamento neste estado</h2><p className="mt-2 text-sm text-[var(--muted)]">Crie seu primeiro caminho mensurável e acompanhe a execução real.</p><button type="button" onClick={() => setWizardOpen(true)} className={`${primaryButtonClass} mt-5`}>Criar planejamento</button></section>}
 
     {selected && <PlanningDetailPortal planning={selected} periods={periods.filter((period) => period.planningId === selected.id)} sources={sources.filter((source) => source.planningId === selected.id)} entries={entries.filter((entry) => entry.planningId === selected.id)} revisions={revisions.filter((revision) => revision.planningId === selected.id)} onClose={() => setSelectedId(null)} onPlanningChange={(next) => setPlannings((items) => items.map((item) => item.id === next.id ? next : item))} onPeriodsChange={(next) => setPeriods((items) => [...items.filter((period) => period.planningId !== selected.id), ...next])} onEntriesChange={(next) => setEntries((items) => [...items.filter((entry) => entry.planningId !== selected.id), ...next])} onRevision={(revision) => setRevisions((items) => [revision, ...items])} />}
+    </>}
 
     <PlanningWizard key={wizardOpen ? "wizard-open" : "wizard-closed"} open={wizardOpen} onClose={() => setWizardOpen(false)} onCreate={createPlanning} goals={goals} accounts={accounts.filter((account) => account.active)} currencies={currencies} />
   </div>;

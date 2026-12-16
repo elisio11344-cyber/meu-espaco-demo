@@ -10,3 +10,7 @@ export function isSupabaseConfigured() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   return Boolean(url?.startsWith("https://") && key && !url.includes("your-project") && !key.includes("your-publishable-key"));
 }
+
+export function isAuthEnabled() {
+  return process.env.NEXT_PUBLIC_AUTH_ENABLED === "true" && isSupabaseConfigured();
+}

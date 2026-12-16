@@ -88,3 +88,17 @@ export type PlanningScenario = {
   projectedCompletionDate: string | null;
   methodology: "plan" | "observed";
 };
+
+export type PlanningProcessStatus = "pending" | "in_progress" | "completed" | "blocked";
+
+export type PlanningProcess = {
+  id: string;
+  planningId: string;
+  parentId?: string;
+  title: string;
+  description: string;
+  status: PlanningProcessStatus;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+};

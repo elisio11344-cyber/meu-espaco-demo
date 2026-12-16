@@ -1,11 +1,11 @@
 import { AccountView } from "@/components/conta/account-view";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isAuthEnabled } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Minha conta" };
 
 export default async function AccountPage() {
-  const authEnabled = isSupabaseConfigured();
+  const authEnabled = isAuthEnabled();
   if (!authEnabled) return <AccountView email="" displayName="Meu espaço" timezone="Australia/Sydney" authEnabled={false} />;
 
   const supabase = await createClient();

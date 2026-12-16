@@ -88,13 +88,14 @@ const guides: Record<string, GuideContent> = {
   },
   "/planejamentos": {
     title: "Planeje o caminho completo",
-    description: "Veja como transformar uma meta em períodos e registros reais.",
+    description: "Veja como transformar uma ideia em níveis visuais e acompanhar os resultados.",
     steps: [
       { button: "+ Criar planejamento", title: "Comece pelo objetivo", description: "Defina valor, prazo, frequência, fontes e distribuição em cinco etapas." },
+      { button: "Mapa de níveis", title: "Visualize o caminho", description: "Organiza os processos como uma trilha de evolução, com um nível principal por etapa." },
+      { button: "+ Novo nível", title: "Adicione processos", description: "Crie as grandes etapas do plano e altere a situação conforme você avança." },
+      { button: "+ Adicionar", title: "Quebre em subprocessos", description: "Adicione ações menores dentro de cada nível, como selecionar fotos e criar uma página." },
       { button: "Editor por período", title: "Ajuste cada etapa", description: "Compare planejado e realizado por fonte, preservando o histórico anterior." },
-      { button: "+ Registrar resultado", title: "Registre a execução", description: "Adicione o que aconteceu de verdade com data e observação." },
-      { button: "Distribuir diferença", title: "Replaneje somente o futuro", description: "Redistribui o saldo restante e guarda uma revisão do plano anterior." },
-      { button: "Planejado versus realizado", title: "Acompanhe tendências", description: "Compare as curvas e consulte cenários conservador, esperado e otimista." },
+      { button: "Painel e projeções", title: "Volte aos números", description: "Compare planejado e realizado e consulte os cenários de conclusão." },
     ],
   },
   "/recompensas": {

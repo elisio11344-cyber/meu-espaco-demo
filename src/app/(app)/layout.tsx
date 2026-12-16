@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/app/app-shell";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isAuthEnabled } from "@/lib/supabase/config";
 import { logout } from "@/lib/auth/actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const authEnabled = isSupabaseConfigured();
+  const authEnabled = isAuthEnabled();
   let userEmail: string | undefined;
   let userName: string | undefined;
   let userId: string | undefined;
