@@ -6,6 +6,7 @@ import { updateEmail, updatePassword, updateProfile } from "@/lib/conta/actions"
 import type { AccountState } from "@/lib/conta/schema";
 import { Field, Modal, PageHeader, fieldClass, primaryButtonClass } from "@/components/app/ui";
 import { useAppPreferences } from "@/lib/app-preferences";
+import { APP_VERSION } from "@/lib/version";
 
 const timezones = [
   { value: "Australia/Sydney", label: "Sydney, Austrália" },
@@ -75,6 +76,7 @@ export function AccountView({ email, displayName, timezone, authEnabled }: { ema
         <SectionHeading eyebrow="Identidade" title="Alterar e-mail" description="Enviaremos uma confirmação antes de trocar o endereço da conta." />
         <form action={emailAction} className="mt-6 space-y-5">
           <Field label="Novo e-mail"><input name="email" type="email" disabled={!authEnabled || emailPending} className={fieldClass} autoComplete="email" placeholder="voce@exemplo.com" aria-invalid={Boolean(emailState.fieldErrors?.email)} /></Field>
+          <PasswordField name="currentPassword" label="Senha atual" error={emailState.fieldErrors?.currentPassword?.[0]} disabled={!authEnabled || emailPending} autoComplete="current-password" />
           <Feedback state={emailState} />
           <button disabled={!authEnabled || emailPending} className={primaryButtonClass}>{emailPending ? "Enviando…" : "Solicitar alteração"}</button>
         </form>
@@ -91,7 +93,7 @@ export function AccountView({ email, displayName, timezone, authEnabled }: { ema
         </form>
       </section>
     </div>
-    <section className="foco-panel mt-6 p-5 sm:p-7"><SectionHeading eyebrow="Dados e privacidade" title="Seu espaço, sob seu controle" description="Exporte uma cópia dos registros locais ou recomece com o espaço vazio." /><div className="mt-6 grid gap-4 md:grid-cols-[1fr_auto]"><div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-5"><p className="text-xs font-black uppercase tracking-[0.14em] text-[#ffd600]">Armazenamento local</p><p className="mt-2 text-3xl font-black">{formatBytes(storageBytes)}</p><p className="mt-1 text-xs text-[var(--muted)]">Estimativa dos dados do FOCO salvos neste navegador.</p></div><div className="flex flex-col gap-2 sm:flex-row md:flex-col"><button type="button" onClick={exportData} className="rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-bold">↓ Exportar dados</button><button type="button" onClick={() => setClearOpen(true)} className="rounded-xl border border-red-500/25 px-5 py-3 text-sm font-bold text-red-400">Limpar todos os dados</button></div></div></section>
+    <section className="foco-panel mt-6 p-5 sm:p-7"><SectionHeading eyebrow="Dados e privacidade" title="Seu espaço, sob seu controle" description="Exporte uma cópia dos registros locais ou recomece com o espaço vazio." /><div className="mt-6 grid gap-4 md:grid-cols-[1fr_auto]"><div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-5"><p className="text-xs font-black uppercase tracking-[0.14em] text-[#ffd600]">Armazenamento local</p><p className="mt-2 text-3xl font-black">{formatBytes(storageBytes)}</p><p className="mt-1 text-xs text-[var(--muted)]">Estimativa dos dados do FOCO salvos neste navegador.</p></div><div className="flex flex-col gap-2 sm:flex-row md:flex-col"><button type="button" onClick={exportData} className="rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-bold">↓ Exportar dados</button><button type="button" onClick={() => setClearOpen(true)} className="rounded-xl border border-red-500/25 px-5 py-3 text-sm font-bold text-red-400">Limpar todos os dados</button></div></div><div className="mt-4 flex items-center justify-between rounded-2xl border border-[var(--border)] px-5 py-4 text-sm"><span className="text-[var(--muted)]">Versão do FOCO</span><strong>{APP_VERSION}</strong></div></section>
     <Modal open={clearOpen} onClose={() => setClearOpen(false)} title="Limpar todos os dados?" description="Hábitos, notas, metas, finanças, agenda e recompensas deste navegador serão removidos. Esta ação não pode ser desfeita."><div className="flex justify-end gap-3"><button type="button" onClick={() => setClearOpen(false)} className="rounded-xl px-4 py-3 text-sm font-bold">Cancelar</button><button type="button" onClick={clearLocalData} className="rounded-xl bg-red-500 px-5 py-3 text-sm font-black text-white">Sim, limpar dados</button></div></Modal>
   </div>;
 }
@@ -106,7 +108,7 @@ function SectionHeading({ eyebrow, title, description, dark = false }: { eyebrow
 }
 
 function PasswordField({ name, label, error, disabled, autoComplete }: { name: string; label: string; error?: string; disabled: boolean; autoComplete: string }) {
-  return <Field label={label}><input name={name} type="password" disabled={disabled} className={fieldClass} autoComplete={autoComplete} aria-invalid={Boolean(error)} />{error && <p className="mt-2 text-sm font-medium text-red-800">{error}</p>}</Field>;
+  return <Field label={label}><input name={name} type="password" maxLength={128} disabled={disabled} className={fieldClass} autoComplete={autoComplete} aria-invalid={Boolean(error)} />{error && <p className="mt-2 text-sm font-medium text-red-800">{error}</p>}</Field>;
 }
 
 function Feedback({ state }: { state: AccountState }) {

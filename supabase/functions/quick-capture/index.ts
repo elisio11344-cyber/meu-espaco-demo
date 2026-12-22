@@ -1,5 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { z } from "npm:zod@4.1.12";
+import { createClient } from "npm:@supabase/supabase-js@2.117.3";
+import { z } from "npm:zod@4.6.6";
 
 const requestSchema = z.object({
   message: z.string().trim().min(2).max(500),
@@ -56,16 +56,24 @@ const jsonSchema = {
 };
 
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "http://localhost:3000,http://127.0.0.1:3000,https://elisio11344-cyber.github.io")
-  .split(",").map((origin) => origin.trim()).filter(Boolean);
+  .split(",").map((origin) => origin.trim().replace(/\/$/, "")).filter(Boolean);
+
+function isAllowedOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return origin === null || allowedOrigins.includes(origin.replace(/\/$/, ""));
+}
 
 function corsHeaders(request: Request) {
-  const origin = request.headers.get("origin") ?? "";
-  return {
-    "Access-Control-Allow-Origin": allowedOrigins.includes(origin) ? origin : allowedOrigins[0],
+  const origin = request.headers.get("origin");
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
     "Vary": "Origin",
   };
+  if (origin && allowedOrigins.includes(origin.replace(/\/$/, ""))) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
 }
 
 function json(request: Request, body: unknown, status = 200) {
@@ -115,8 +123,12 @@ Examples:
 }
 
 Deno.serve(async (request) => {
+  if (!isAllowedOrigin(request)) return json(request, { error: "origin_not_allowed" }, 403);
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(request) });
   if (request.method !== "POST") return json(request, { error: "method_not_allowed" }, 405);
+
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 65_536) return json(request, { error: "request_too_large" }, 413);
 
   const authorization = request.headers.get("Authorization");
   if (!authorization) return json(request, { error: "authentication_required" }, 401);
@@ -128,11 +140,14 @@ Deno.serve(async (request) => {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (!user || authError) return json(request, { error: "authentication_required" }, 401);
 
-  const parsedRequest = requestSchema.safeParse(await request.json().catch(() => null));
+  const rawBody = await request.text().catch(() => "");
+  if (new TextEncoder().encode(rawBody).length > 65_536) return json(request, { error: "request_too_large" }, 413);
+  const parsedRequest = requestSchema.safeParse((() => { try { return JSON.parse(rawBody); } catch { return null; } })());
   if (!parsedRequest.success) return json(request, { error: "invalid_request", details: parsedRequest.error.flatten() }, 400);
 
   const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString();
-  const { count } = await supabase.from("assistant_requests").select("id", { count: "exact", head: true }).gte("created_at", oneMinuteAgo);
+  const { count, error: rateLimitError } = await supabase.from("assistant_requests").select("id", { count: "exact", head: true }).gte("created_at", oneMinuteAgo);
+  if (rateLimitError) return json(request, { error: "rate_limit_unavailable" }, 503);
   if ((count ?? 0) >= 20) return json(request, { error: "rate_limit_exceeded" }, 429);
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");

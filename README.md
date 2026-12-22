@@ -1,8 +1,10 @@
-# Meu espaço
+# FOCO 1.0
 
 Base de uma plataforma pessoal de produtividade, com Next.js 15 (App Router), TypeScript estrito e Tailwind CSS 4. A interface principal usa uma identidade amarela e preta e funciona de forma responsiva.
 
-Este repositório é a demonstração do produto. Cada atualização concluída passa por lint, testes e build antes de ser enviada ao GitHub.
+Este repositório contém a versão 1.0 do produto. Cada atualização concluída passa por auditoria de dependências, lint, testes e build antes de ser enviada ao GitHub.
+
+Para publicar a aplicação completa com domínio, Supabase Auth e rotas de servidor, siga o [guia de deploy na Hostinger](HOSTINGER_DEPLOYMENT.md). Os controles e limitações atuais estão registrados em [SECURITY.md](SECURITY.md).
 
 ## Demonstração pública
 
@@ -10,11 +12,11 @@ Acesse: **[elisio11344-cyber.github.io/meu-espaco-demo](https://elisio11344-cybe
 
 A versão estática em GitHub Pages é gerada com `npm run build:pages` e publicada a partir da pasta `docs`. Ela preserva a navegação, os tutoriais, o tema e os cadastros salvos no navegador. A captura inteligente usa um interpretador local nessa demonstração; autenticação, Gemini e sincronização com o Supabase exigem a aplicação completa.
 
-> Estado atual: cadastro, confirmação de e-mail, login, proteção de rotas e logout estão prontos. Sem credenciais do Supabase, a aplicação mantém o modo local para permitir o desenvolvimento da interface; ao configurar `.env.local`, a autenticação é ativada automaticamente.
+> Estado atual: cadastro, confirmação de e-mail, login, recuperação e troca de senha, proteção de rotas e logout estão prontos. Sem credenciais do Supabase, a aplicação mantém o modo local para permitir o desenvolvimento da interface.
 
 ## Executar
 
-Requer Node.js 22 ou superior e npm.
+Requer Node.js 22, 23 ou 24 e npm.
 
 ```sh
 npm install
@@ -65,7 +67,7 @@ A tabela `assistant_requests` registra somente usuário, provedor, modelo, tipo 
 - O menu é lateral no desktop e abre como painel no celular.
 - `/login`, `/registro` e o fluxo do Supabase protegem as rotas quando as variáveis do projeto estão configuradas.
 - O middleware usa `getUser()` para validar a sessão no Supabase e propaga cookies renovados inclusive em redirecionamentos. Respostas protegidas não são armazenadas em cache público.
-- Sair encerra a sessão do navegador atual. Não há recuperação de senha nem login social.
+- Sair encerra a sessão do navegador atual. Há recuperação de senha; login social permanece fora do escopo.
 
 ## Verificação
 
@@ -73,6 +75,7 @@ A tabela `assistant_requests` registra somente usuário, provedor, modelo, tipo 
 npm run lint
 npm test
 npm run build
+npm audit --audit-level=high
 ```
 
 O build e a aplicação funcionam sem credenciais no modo local. Com as credenciais configuradas, teste cadastro, confirmação de e-mail, login, navegação protegida e logout.
@@ -85,4 +88,4 @@ Next.js, React, TypeScript e ESLint sustentam o framework e as verificações. T
 
 Referências: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client) e [Next.js](https://nextjs.org/docs/app/getting-started/installation).
 
-O override de PostCSS mantém a versão corrigida usada pelo Next.js. A auditoria de produção está sem alertas; a cadeia de lint (`eslint-config-next → fast-glob → micromatch → braces`) ainda apresenta cinco alertas altos de desenvolvimento, sem correção publicada para `braces` na data da implementação.
+O override de PostCSS mantém a versão corrigida usada pelo Next.js. A versão 1.0 usa releases corrigidas do Next.js, React e Zod, e a auditoria completa de dependências está sem vulnerabilidades conhecidas na data da publicação.

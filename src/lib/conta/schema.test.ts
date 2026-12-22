@@ -8,7 +8,7 @@ describe("account validation", () => {
   });
 
   it("normalizes the new email", () => {
-    expect(emailChangeSchema.parse({ email: " USER@EXAMPLE.COM " })).toEqual({ email: "user@example.com" });
+    expect(emailChangeSchema.parse({ email: " USER@EXAMPLE.COM ", currentPassword: "current-password" })).toEqual({ email: "user@example.com", currentPassword: "current-password" });
   });
 
   it("requires a different, confirmed password", () => {

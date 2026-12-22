@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Currency } from "@/lib/local-data";
+import { isAuthEnabled } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
 
 type FrankfurterRate = {
   date: string;
@@ -10,6 +12,11 @@ type FrankfurterRate = {
 
 export async function GET(request: Request) {
   try {
+    if (isAuthEnabled()) {
+      const supabase = await createClient();
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (!user || error) return NextResponse.json({ error: "Não autorizado." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+    }
     const requested = new URL(request.url).searchParams.get("currencies")?.split(",").map((item) => item.trim().toUpperCase()).filter((item) => /^[A-Z]{3}$/.test(item)) ?? [];
     const supportedCurrencies: Currency[] = Array.from(new Set(requested.length ? requested : ["AUD", "BRL", "USD"])).slice(0, 20);
     const quotes = supportedCurrencies.filter((currency) => currency !== "EUR");

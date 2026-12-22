@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { auth, upsert } = vi.hoisted(() => ({
-  auth: { getUser: vi.fn(), signInWithPassword: vi.fn(), updateUser: vi.fn() },
+  auth: { getUser: vi.fn(), signInWithPassword: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() },
   upsert: vi.fn(),
 }));
 
@@ -24,6 +24,7 @@ beforeEach(() => {
   auth.getUser.mockResolvedValue({ data: { user: { id: "user-1", email: "user@example.com" } }, error: null });
   auth.updateUser.mockResolvedValue({ error: null });
   auth.signInWithPassword.mockResolvedValue({ error: null });
+  auth.signOut.mockResolvedValue({ error: null });
   upsert.mockResolvedValue({ error: null });
 });
 
@@ -35,8 +36,9 @@ describe("account actions", () => {
   });
 
   it("requests confirmation for a new email", async () => {
-    const result = await updateEmail({}, form({ email: "new@example.com" }));
+    const result = await updateEmail({}, form({ email: "new@example.com", currentPassword: "current-password" }));
     expect(result.success).toContain("Confirme");
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: "user@example.com", password: "current-password" });
     expect(auth.updateUser).toHaveBeenCalledWith({ email: "new@example.com" });
   });
 
@@ -45,11 +47,19 @@ describe("account actions", () => {
     expect(result.success).toContain("Senha alterada");
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: "user@example.com", password: "password123" });
     expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-password-123" });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "others" });
   });
 
   it("does not change the password when reauthentication fails", async () => {
     auth.signInWithPassword.mockResolvedValue({ error: { code: "invalid_credentials" } });
     const result = await updatePassword({}, form({ currentPassword: "wrong-password", newPassword: "new-password-123", confirmPassword: "new-password-123" }));
+    expect(result.error).toBe("A senha atual está incorreta.");
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("does not change the email when reauthentication fails", async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: { code: "invalid_credentials" } });
+    const result = await updateEmail({}, form({ email: "new@example.com", currentPassword: "wrong-password" }));
     expect(result.error).toBe("A senha atual está incorreta.");
     expect(auth.updateUser).not.toHaveBeenCalled();
   });

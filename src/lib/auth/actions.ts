@@ -13,11 +13,15 @@ function safeDestination(value: FormDataEntryValue | null) {
 
 async function siteUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (configured?.startsWith("http://") || configured?.startsWith("https://")) return configured;
+  if (configured) {
+    const url = new URL(configured);
+    const localHttp = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+    if (url.protocol === "https:" || localHttp) return url.origin;
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("NEXT_PUBLIC_SITE_URL must be configured in production");
   const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  return host ? `${protocol}://${host}` : "http://localhost:3000";
+  const host = requestHeaders.get("host") ?? "localhost:3000";
+  return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : "http://localhost:3000";
 }
 
 export async function login(_state: AuthState, formData: FormData): Promise<AuthState> {
@@ -79,7 +83,7 @@ export async function resetPassword(_state: AuthState, formData: FormData): Prom
       }
       return { error: authErrorMessage(error.code) };
     }
-    await supabase.auth.signOut({ scope: "local" });
+    await supabase.auth.signOut({ scope: "global" });
   } catch { return { error: "Não foi possível conectar. Tente novamente em instantes." }; }
   revalidatePath("/", "layout");
   redirect("/login?senha=alterada");

@@ -41,9 +41,15 @@ export async function updateEmail(_state: AccountState, formData: FormData): Pro
 
   try {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { error: "Sua sessão expirou. Entre novamente." };
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (!user?.email || userError) return { error: "Sua sessão expirou. Entre novamente." };
     if (user.email?.toLowerCase() === parsed.data.email) return { error: "Este já é o e-mail atual da conta." };
+
+    const { error: passwordError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: parsed.data.currentPassword,
+    });
+    if (passwordError) return { error: "A senha atual está incorreta." };
 
     const { error } = await supabase.auth.updateUser({ email: parsed.data.email });
     if (error) return { error: authErrorMessage(error.code) };
@@ -71,6 +77,8 @@ export async function updatePassword(_state: AccountState, formData: FormData): 
 
     const { error } = await supabase.auth.updateUser({ password: parsed.data.newPassword });
     if (error) return { error: authErrorMessage(error.code) };
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+    if (signOutError) return { error: "A senha foi alterada, mas não foi possível encerrar as outras sessões. Saia e entre novamente." };
   } catch {
     return { error: connectionError };
   }

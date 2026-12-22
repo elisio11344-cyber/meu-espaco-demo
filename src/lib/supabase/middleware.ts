@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "./config";
 
 export function isPublicPath(pathname: string) {
-  return pathname === "/login" || pathname === "/registro" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/auth/confirm";
+  return pathname === "/login" || pathname === "/registro" || pathname === "/esqueci-senha" || pathname === "/redefinir-senha" || pathname === "/auth/confirm" || pathname === "/api/health";
 }
 function isAuthEntryPath(pathname: string) {
   return pathname === "/login" || pathname === "/registro";

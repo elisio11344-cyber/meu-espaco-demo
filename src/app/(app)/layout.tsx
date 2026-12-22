@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { createClient } from "@/lib/supabase/server";
 import { isAuthEnabled } from "@/lib/supabase/config";
 import { logout } from "@/lib/auth/actions";
+import { redirect } from "next/navigation";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const authEnabled = isAuthEnabled();
@@ -10,7 +11,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let userId: string | undefined;
   if (authEnabled) {
     const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) redirect("/login");
     userEmail = data.user?.email;
     userId = data.user?.id;
     if (data.user) {

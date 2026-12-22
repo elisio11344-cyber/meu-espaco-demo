@@ -6,12 +6,13 @@ export const profileSchema = z.object({
 });
 
 export const emailChangeSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email("Informe um e-mail válido.")),
+  email: z.string().trim().toLowerCase().max(254, "O e-mail é muito longo.").pipe(z.email("Informe um e-mail válido.")),
+  currentPassword: z.string().min(1, "Informe sua senha atual.").max(128, "A senha deve ter no máximo 128 caracteres."),
 });
 
 export const passwordChangeSchema = z.object({
-  currentPassword: z.string().min(1, "Informe sua senha atual."),
-  newPassword: z.string().min(8, "A nova senha deve ter pelo menos 8 caracteres."),
+  currentPassword: z.string().min(1, "Informe sua senha atual.").max(128, "A senha deve ter no máximo 128 caracteres."),
+  newPassword: z.string().min(12, "A nova senha deve ter pelo menos 12 caracteres.").max(128, "A nova senha deve ter no máximo 128 caracteres."),
   confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   path: ["confirmPassword"],

@@ -6,7 +6,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "localhost:3000" })) }));
 import { login, register, requestPasswordReset, resetPassword, logout } from "./actions";
 function form(values: Record<string, string>) { const data = new FormData(); Object.entries(values).forEach(([key, value]) => data.set(key, value)); return data; }
-const credentials = { displayName: "Usuário Teste", email: "user@example.com", password: "password123", confirmPassword: "password123" };
+const credentials = { displayName: "Usuário Teste", email: "user@example.com", password: "password1234", confirmPassword: "password1234" };
 beforeEach(() => vi.resetAllMocks());
 describe("authentication actions", () => {
   it("rejects invalid inputs before calling Supabase", async () => { expect((await login({}, form({ email: "invalid", password: "" }))).fieldErrors?.email).toBeDefined(); expect(auth.signInWithPassword).not.toHaveBeenCalled(); });
@@ -41,7 +41,7 @@ describe("authentication actions", () => {
     auth.signOut.mockResolvedValue({ error: null });
     await expect(resetPassword({}, form({ password: "new-password-123", confirmPassword: "new-password-123" }))).rejects.toThrow("REDIRECT:/login?senha=alterada");
     expect(auth.updateUser).toHaveBeenCalledWith({ password: "new-password-123" });
-    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "global" });
   });
   it("rejects a password reset without a valid recovery session", async () => {
     auth.getUser.mockResolvedValue({ data: { user: null }, error: { code: "session_not_found" } });

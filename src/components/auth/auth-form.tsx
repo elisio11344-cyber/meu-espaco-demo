@@ -12,7 +12,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
     {fields.map((field) => <div key={field.name}>
       <label className="mb-2 block text-sm font-medium" htmlFor={field.name}>{field.label}</label>
       <input {...field} id={field.name} required disabled={pending} aria-invalid={Boolean(state.fieldErrors?.[field.name])} aria-describedby={state.fieldErrors?.[field.name] ? `${field.name}-error` : field.name === "password" && isRegister ? "password-hint" : undefined} className="w-full rounded-xl border border-black/15 bg-white px-4 py-3 outline-none transition focus:border-black focus:ring-2 focus:ring-[#ffd600] disabled:opacity-60" />
-      {field.name === "password" && isRegister && <p id="password-hint" className="mt-2 text-xs text-black/45">Use pelo menos 8 caracteres.</p>}
+      {field.name === "password" && isRegister && <p id="password-hint" className="mt-2 text-xs text-black/45">Use entre 12 e 128 caracteres.</p>}
       {state.fieldErrors?.[field.name] && <p id={`${field.name}-error`} className="mt-2 text-sm text-red-700">{state.fieldErrors[field.name]?.[0]}</p>}
     </div>)}
     {!isRegister && <div className="-mt-2 text-right"><Link className="text-sm font-bold underline decoration-[#ffd600] decoration-2 underline-offset-4" href="/esqueci-senha">Esqueci minha senha</Link></div>}
