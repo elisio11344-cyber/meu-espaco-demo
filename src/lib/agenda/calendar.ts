@@ -2,8 +2,18 @@ import type { CalendarEvent } from "@/lib/local-data";
 
 export type CalendarView = "day" | "week" | "month" | "year";
 
-export function localDateKey(value: Date | string) {
+export function localDateKey(value: Date | string, timeZone?: string) {
   const date = typeof value === "string" ? new Date(value) : value;
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(date);
+    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  }
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
@@ -12,8 +22,10 @@ export function dateFromKey(key: string) {
   return new Date(year, month - 1, day, 12);
 }
 
-export function eventsForDate(events: CalendarEvent[], key: string) {
-  return events.filter((event) => localDateKey(event.startAt) === key).sort((a, b) => a.startAt.localeCompare(b.startAt));
+export function eventsForDate(events: CalendarEvent[], key: string, timeZone?: string) {
+  return events
+    .filter((event) => localDateKey(event.startAt, timeZone) === key)
+    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 }
 
 export function startOfWeek(date: Date) {

@@ -4,7 +4,7 @@ import { seedCalendarEvents } from "@/lib/local-data";
 
 describe("agenda", () => {
   it("encontra as obrigações do dia em ordem", () => {
-    expect(eventsForDate(seedCalendarEvents, "2026-10-11").map((event) => event.id)).toEqual(["event-planning", "event-training"]);
+    expect(eventsForDate(seedCalendarEvents, "2026-10-11", "Australia/Sydney").map((event) => event.id)).toEqual(["event-planning", "event-training"]);
   });
 
   it("gera semanas começando na segunda-feira", () => {
