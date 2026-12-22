@@ -9,7 +9,7 @@ O FOCO deve ser publicado como **Web App Node.js**, não como site estático. A 
 
    ```sh
    supabase link --project-ref SEU_PROJECT_REF
-   supabase db push
+   supabase db push --remote
    ```
 
 3. Faça o deploy da captura inteligente e mantenha a chave Gemini somente nos secrets do Supabase:
