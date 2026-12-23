@@ -6,6 +6,12 @@ Este repositório contém a versão 1.0 do produto. Cada atualização concluíd
 
 Para publicar a aplicação completa com domínio, Supabase Auth e rotas de servidor, siga o [guia de deploy na Hostinger](HOSTINGER_DEPLOYMENT.md). Os controles e limitações atuais estão registrados em [SECURITY.md](SECURITY.md).
 
+## Segurança e publicação
+
+[![Infográfico FOCO 1.0 sobre segurança e publicação](artifacts/FOCO_1.0_Seguranca_e_Publicacao.png)](SECURITY_DEPLOYMENT_GUIDE.md)
+
+O infográfico resume o estado da versão 1.0 e a ordem necessária para publicar. Clique na imagem para abrir o [guia completo de segurança e publicação](SECURITY_DEPLOYMENT_GUIDE.md).
+
 ## Demonstração pública
 
 Acesse: **[elisio11344-cyber.github.io/meu-espaco-demo](https://elisio11344-cyber.github.io/meu-espaco-demo/)**
