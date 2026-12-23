@@ -8,7 +8,7 @@ Para publicar a aplicação completa com domínio, Supabase Auth e rotas de serv
 
 ## Segurança e publicação
 
-[![Infográfico FOCO 1.0 sobre segurança e publicação](artifacts/FOCO_1.0_Seguranca_e_Publicacao.png)](SECURITY_DEPLOYMENT_GUIDE.md)
+[![Infográfico FOCO 1.0 sobre segurança e publicação](artifacts/FOCO_1.0_Seguranca_e_Publicacao.jpg)](SECURITY_DEPLOYMENT_GUIDE.md)
 
 O infográfico resume o estado da versão 1.0 e a ordem necessária para publicar. Clique na imagem para abrir o [guia completo de segurança e publicação](SECURITY_DEPLOYMENT_GUIDE.md).
 
